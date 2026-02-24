@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor | Leonardo Nadson</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Raleway:wght@600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #0f0518; 
+            --bg-card: rgba(104, 9, 189, 0.1); 
+
+            --border-purple: rgba(104, 9, 189, 0.5);
+            --primary-purple: #6809BD;
+            --primary-green: #4AE290;
+            --bg-green-low: rgba(74, 226, 144, 0.1);
+            
+            --text-white: #ffffff;
+            --text-gray: rgba(255, 255, 255, 0.7);
+            
+            --font-raleway: 'Raleway', sans-serif;
+            --font-inter: 'Inter', sans-serif;
+            --font-code: 'Fira Code', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            outline: none;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: radial-gradient(circle at 50% 0%, #2a0e45 0%, #0f0518 70%);
+            color: var(--text-white);
+            font-family: var(--font-inter);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        /* --- HEADER --- */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            max-width: 800px;
+        }
+
+        .badge-title {
+            display: inline-block;
+            background-color: var(--bg-card);
+            color: var(--primary-green);
+            padding: 8px 32px;
+            border-radius: 20px;
+            font-family: var(--font-raleway);
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            border: 1px solid var(--border-purple);
+        }
+
+        h1 {
+            font-family: var(--font-raleway);
+            font-weight: 700;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: var(--text-gray);
+            font-size: 1.1rem;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        /* --- CARD DO EDITOR --- */
+        .editor-card {
+            width: 100%;
+            max-width: 900px;
+            background-color: var(--bg-card);
+            backdrop-filter: blur(10px); /* Efeito de vidro sutil */
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(104, 9, 189, 0.2);
+            transition: border-color 0.3s ease;
+        }
+
+        .editor-card:hover {
+            border-color: var(--border-purple);
+        }
+
+        /* --- BARRA DE TÍTULO --- */
+        .file-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(104, 9, 189, 0.3);
+        }
+
+        .file-icon {
+            color: var(--primary-green);
+        }
+
+        .filename-display {
+            font-family: var(--font-code);
+            font-size: 1.1rem;
+            color: var(--text-white);
+        }
+
+        .unsaved-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--primary-green);
+            border-radius: 50%;
+            display: inline-block;
+            margin-left: 8px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        /* --- ÁREA DE TEXTO --- */
+        textarea {
+            width: 100%;
+            height: 350px;
+            background-color: rgba(0, 0, 0, 0.3); /* Um pouco mais escuro para contraste */
+            border: 1px solid rgba(104, 9, 189, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            color: #e0e0e0;
+            font-family: var(--font-code);
+            font-size: 14px;
+            line-height: 1.6;
+            resize: vertical;
+            margin-bottom: 25px;
+        }
+
+        textarea:focus {
+            border-color: var(--primary-purple);
+        }
+
+        /* --- CONTROLES INFERIORES --- */
+        .controls-area {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .extensions-label {
+            font-size: 0.9rem;
+            color: var(--text-gray);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .ext-tag {
+            cursor: pointer;
+            padding: 6px 16px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            background-color: var(--bg-card);
+            color: var(--primary-purple);
+            border: 1px solid transparent;
+            transition: all 0.3s ease;
+            font-family: var(--font-inter);
+        }
+
+        .ext-tag:hover {
+            transform: translateY(-2px);
+            background-color: rgba(104, 9, 189, 0.2);
+        }
+
+        .ext-tag.active {
+            background-color: var(--bg-green-low);
+            color: var(--primary-green);
+            border: 1px solid var(--primary-green);
+        }
+
+        .action-row {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .input-group {
+            flex-grow: 1;
+            position: relative;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 14px 20px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(104, 9, 189, 0.2);
+            border-radius: 10px;
+            color: white;
+            font-family: var(--font-code);
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary-green);
+        }
+
+        button.btn-download {
+            background-color: var(--primary-purple);
+            color: white;
+            border: none;
+            padding: 0 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-family: var(--font-raleway);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        button.btn-download:hover {
+            background-color: #7b2bc4; /* Roxo um pouco mais claro no hover */
+            transform: scale(1.02);
+            box-shadow: 0 0 15px rgba(104, 9, 189, 0.4);
+        }
+
+        @media (max-width: 600px) {
+            .action-row {
+                flex-direction: column;
+            }
+            button.btn-download {
+                padding: 15px;
+                justify-content: center;
+            }
+            h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="badge-title">Code Lab</div>
+        <h1>Gerador de Arquivos</h1>
+        <p class="subtitle">Transforme suas ideias em linhas e exporte com agilidade.</p>
+    </header>
+
+    <div class="editor-card">
+        <div class="file-header">
+            <svg class="file-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+                <polyline points="13 2 13 9 20 9"></polyline>
+            </svg>
+            <span class="filename-display" id="displayNome">meu_arquivo.txt</span>
+            <span class="unsaved-dot" id="unsavedDot"></span>
+        </div>
+
+        <textarea id="conteudoTexto" placeholder="// Digite aqui..." oninput="atualizarStatus()"></textarea>
+
+        <div class="controls-area">
+            <div>
+                <p class="extensions-label">Formato:</p>
+                <div class="tags-container" id="tagsContainer">
+                    <div class="ext-tag active" onclick="selecionarExtensao('.txt', this)">.txt</div>
+                    <div class="ext-tag" onclick="selecionarExtensao('.js', this)">.js</div>
+                    <div class="ext-tag" onclick="selecionarExtensao('.jsx', this)">.jsx</div>
+                    <div class="ext-tag" onclick="selecionarExtensao('.css', this)">.css</div>
+                    <div class="ext-tag" onclick="selecionarExtensao('.html', this)">.html</div>
+                    <div class="ext-tag" onclick="selecionarExtensao('.json', this)">.json</div>
+                    <div class="ext-tag" onclick="selecionarExtensao('.md', this)">.md</div>
+                    <div class="ext-tag" onclick="selecionarExtensao('.py', this)">.py</div>
+                    <div class="ext-tag" onclick="selecionarExtensao('.sql', this)">.sql</div>
+                </div>
+            </div>
+
+            <div class="action-row">
+                <div class="input-group">
+                    <input type="text" id="nomeArquivo" placeholder="meu_arquivo" oninput="atualizarDisplay()">
+                </div>
+                
+                <button class="btn-download" onclick="downloadArquivo()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Baixar Arquivo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let extensaoAtual = '.txt';
+
+        function selecionarExtensao(ext, elemento) {
+            extensaoAtual = ext;
+            const tags = document.querySelectorAll('.ext-tag');
+            tags.forEach(t => t.classList.remove('active'));
+            elemento.classList.add('active');
+            atualizarDisplay();
+        }
+
+        function atualizarDisplay() {
+            const inputNome = document.getElementById('nomeArquivo');
+            const display = document.getElementById('displayNome');
+            let nome = inputNome.value.trim();
+
+            if (!nome) {
+                nome = "meu_arquivo";
+            }
+
+            // Verifica se o usuário digitou uma extensão manualmente (ex: .js)
+            // Se sim, usa ela. Se não, usa a da Tag selecionada.
+            if (/\.[a-z0-9]+$/i.test(nome)) {
+                display.innerText = nome;
+                // Opcional: Remover destaque visual das tags para indicar modo manual
+                document.querySelectorAll('.ext-tag').forEach(t => t.classList.remove('active'));
+            } else {
+                display.innerText = nome + extensaoAtual;
+            }
+        }
+
+        function atualizarStatus() {
+            const dot = document.getElementById('unsavedDot');
+            const texto = document.getElementById('conteudoTexto').value;
+            dot.style.opacity = texto.length > 0 ? '1' : '0';
+        }
+
+        function downloadArquivo() {
+            const texto = document.getElementById('conteudoTexto').value;
+            let nomeNoInput = document.getElementById('nomeArquivo').value.trim();
+            let nomeFinal;
+
+            if (!nomeNoInput) {
+                nomeNoInput = "meu_arquivo";
+            }
+
+            if (/\.[a-z0-9]+$/i.test(nomeNoInput)) {
+                nomeFinal = nomeNoInput;
+            } else {
+                nomeFinal = nomeNoInput + extensaoAtual;
+            }
+
+            const blob = new Blob([texto], { type: 'text/plain;charset=utf-8' });
+            const link = document.createElement('a');
+            
+            link.href = window.URL.createObjectURL(blob);
+            link.download = nomeFinal;
+
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>
